@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>La Esencia del Café</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --cafe:#5c3d1e; --cafe-light:#8b5e34; --cream:#fdf6ec;
+  --gold:#c9913a; --gold-light:#f0d9b5; --surface:#fff9f2;
+  --border:#e4c99a; --text:#2e1a0e; --muted:#9e7c56;
+  --green:#2d6a4f; --red:#9b2335;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;}
+
+header{background:var(--cafe);color:#fff;padding:16px 20px 12px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.25);}
+header .logo{width:42px;height:42px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+header h1{font-family:'Playfair Display',serif;font-size:1.1rem;}
+header p{font-size:.7rem;color:var(--gold-light);margin-top:2px;}
+
+.tabs{display:flex;background:var(--cafe);border-top:1px solid var(--cafe-light);}
+.tab-btn{flex:1;padding:10px 4px;border:none;background:transparent;color:var(--gold-light);font-size:.72rem;font-family:'Inter',sans-serif;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;}
+.tab-btn.active{color:#fff;border-bottom-color:var(--gold);background:rgba(255,255,255,.07);}
+
+section{display:none;} section.active{display:block;}
+
+/* inputs */
+label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:block;margin-bottom:3px;}
+input[type=text],input[type=time],input[type=date],input[type=number],textarea,select{
+  width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;
+  font-size:.86rem;font-family:'Inter',sans-serif;background:#fff;color:var(--text);outline:none;transition:border .2s;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);}
+
+/* turno header */
+.turno-header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.turno-header .full{grid-column:1/-1;}
+
+/* steps */
+.step-bar{display:flex;background:#fff;border-bottom:1px solid var(--border);overflow-x:auto;}
+.step-btn{flex:1;min-width:80px;padding:9px 6px;border:none;background:transparent;font-size:.7rem;font-family:'Inter',sans-serif;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;}
+.step-btn.active{color:var(--cafe);font-weight:700;border-bottom-color:var(--gold);}
+
+/* product grid */
+.prod-wrap{padding:10px 12px 90px;}
+.cat-label{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--cafe-light);padding:10px 4px 4px;border-bottom:1px solid var(--border);margin-bottom:4px;}
+
+/* col headers - dynamic */
+.col-head{display:grid;gap:4px;padding:6px 4px 3px;background:var(--gold-light);border-radius:6px;margin-bottom:4px;}
+.col-head span{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--cafe);text-align:center;}
+.col-head span:first-child{text-align:left;}
+
+.prod-row{display:grid;gap:4px;align-items:center;padding:5px 4px;border-bottom:1px solid #f0e4d0;transition:background .15s;}
+.prod-row:hover{background:#fef3e2;}
+.prod-row.has-value{background:#fef8ee;}
+.prod-name{font-size:.8rem;}
+
+.num-input{width:100%;padding:5px 3px;border:1.5px solid var(--border);border-radius:6px;font-size:.8rem;text-align:center;font-family:'Inter',sans-serif;background:#fff;color:var(--text);outline:none;}
+.num-input:focus{border-color:var(--gold);}
+.price-input{width:100%;padding:5px 3px;border:1.5px solid #d4e8ff;border-radius:6px;font-size:.78rem;text-align:center;font-family:'Inter',sans-serif;background:#f0f7ff;color:#1a3a5c;outline:none;}
+.price-input:focus{border-color:#5b9bd5;}
+
+.computed{font-size:.78rem;font-weight:600;text-align:center;padding:4px 2px;border-radius:6px;min-height:26px;display:flex;align-items:center;justify-content:center;}
+.computed.pos{color:var(--green);background:#edf7f2;}
+.computed.neg{color:var(--red);background:#fdf0f2;}
+.computed.neu{color:var(--muted);background:#f5f0eb;}
+
+/* compras section */
+.compras-wrap{padding:14px 16px 80px;}
+.compra-row{display:grid;grid-template-columns:1fr 80px 90px auto;gap:8px;align-items:center;margin-bottom:10px;}
+.compra-row input{margin:0;}
+.btn-icon{background:var(--red);color:#fff;border:none;border-radius:6px;width:32px;height:32px;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.btn-add{background:var(--cafe);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:.84rem;font-family:'Inter',sans-serif;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;margin-top:6px;}
+
+/* resumen */
+.resumen-wrap{padding:16px 16px 30px;}
+.res-section{margin-bottom:18px;}
+.res-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px;padding-bottom:4px;border-bottom:1px solid var(--border);}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.res-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;}
+.res-card.full{grid-column:1/-1;}
+.res-card.highlight{background:var(--cafe);border-color:var(--cafe);}
+.res-card .rc-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:5px;}
+.res-card.highlight .rc-label{color:var(--gold-light);}
+.res-card .rc-val{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--cafe);}
+.res-card.highlight .rc-val{color:#fff;}
+.res-card .rc-val.pos{color:var(--green);}
+.res-card .rc-val.neg{color:var(--red);}
+.res-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.res-inputs .full{grid-column:1/-1;}
+
+/* historial */
+.hist-wrap{padding:16px;}
+.turno-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:12px;}
+.tc-date{font-size:.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;}
+.tc-nombre{font-family:'Playfair Display',serif;font-size:1rem;color:var(--cafe);margin:4px 0 8px;}
+.tc-row{display:flex;justify-content:space-between;font-size:.8rem;color:var(--text);margin-top:4px;}
+.tc-row span{color:var(--muted);}
+.no-hist{text-align:center;color:var(--muted);padding:40px 20px;font-size:.9rem;}
+
+/* precios tab */
+.precios-wrap{padding:14px 16px 30px;}
+.price-row{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;padding:5px 4px;border-bottom:1px solid #f0e4d0;}
+.price-row .pr-name{font-size:.82rem;}
+
+/* fab */
+.fab{position:fixed;bottom:20px;right:20px;background:var(--cafe);color:#fff;border:none;border-radius:50px;padding:13px 20px;font-size:.88rem;font-weight:600;font-family:'Inter',sans-serif;box-shadow:0 4px 18px rgba(92,61,30,.45);cursor:pointer;display:flex;align-items:center;gap:8px;z-index:200;transition:transform .15s;}
+.fab:active{transform:scale(.96);}
+
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--cafe);color:#fff;padding:10px 22px;border-radius:20px;font-size:.84rem;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.2);z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;}
+.toast.show{opacity:1;}
+
+.btn-sec{border:1.5px solid var(--border);background:#fff;color:var(--cafe);border-radius:8px;padding:7px 14px;font-size:.8rem;font-family:'Inter',sans-serif;font-weight:600;cursor:pointer;}
+.btn-danger{border:1.5px solid #f0c0c8;background:#fff9fa;color:var(--red);border-radius:8px;padding:7px 14px;font-size:.8rem;font-family:'Inter',sans-serif;font-weight:600;cursor:pointer;}
+.row-btns{display:flex;gap:8px;margin-top:10px;}
+
+.info-box{background:#fff8e8;border:1.5px solid var(--gold-light);border-radius:10px;padding:12px 14px;font-size:.8rem;color:var(--cafe);margin-bottom:14px;line-height:1.5;}
+.info-box strong{display:block;margin-bottom:4px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">☕</div>
+  <div>
+    <h1>La Esencia del Café</h1>
+    <p>Control de turnos</p>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('turno')">📋 Turno</button>
+  <button class="tab-btn" onclick="showTab('resumen')">💰 Resumen</button>
+  <button class="tab-btn" onclick="showTab('historial')">📂 Historial</button>
+  <button class="tab-btn" onclick="showTab('precios')">🏷️ Precios</button>
+</div>
+
+<!-- ══ TURNO ══ -->
+<section id="tab-turno" class="active">
+  <div class="turno-header">
+    <div><label>Fecha</label><input type="date" id="fecha"/></div>
+    <div><label>Empleado</label><input type="text" id="nombre" placeholder="Nombre"/></div>
+    <div><label>Hora ingreso</label><input type="time" id="hora_in"/></div>
+    <div><label>Hora salida</label><input type="time" id="hora_out"/></div>
+  </div>
+
+  <div class="step-bar">
+    <button class="step-btn active" onclick="showStep('inicial')">1· Inv. inicial</button>
+    <button class="step-btn" onclick="showStep('compras')">2· Compras</button>
+    <button class="step-btn" onclick="showStep('final')">3· Inv. final</button>
+  </div>
+
+  <!-- STEP: inventario inicial -->
+  <div id="step-inicial">
+    <div class="info-box" style="margin:12px 16px 0;">
+      <strong>📦 Inventario inicial</strong>
+      Registra cuántas unidades de cada producto se le entrega al empleado al comenzar el turno. La base en efectivo es siempre <strong>$50.000</strong>.
+    </div>
+    <div class="prod-wrap" id="prod-inicial"></div>
+  </div>
+
+  <!-- STEP: compras durante turno -->
+  <div id="step-compras" style="display:none">
+    <div class="compras-wrap">
+      <div class="info-box">
+        <strong>🛒 Compras durante el turno</strong>
+        Registra productos que se compraron y se sumaron al inventario (ej: cigarrillos). Estas unidades se añaden al inventario disponible.
+      </div>
+      <div id="compras-list"></div>
+      <button class="btn-add" onclick="addCompra()">＋ Agregar compra</button>
+    </div>
+  </div>
+
+  <!-- STEP: inventario final -->
+  <div id="step-final" style="display:none">
+    <div class="info-box" style="margin:12px 16px 0;">
+      <strong>📊 Inventario final</strong>
+      Registra cuántas unidades quedan de cada producto al cerrar el turno. Lo vendido = Inicial + Compras − Final.
+    </div>
+    <div class="prod-wrap" id="prod-final"></div>
+  </div>
+
+  <button class="fab" onclick="guardarTurno()">💾 Guardar turno</button>
+</section>
+
+<!-- ══ RESUMEN ══ -->
+<section id="tab-resumen">
+  <div class="resumen-wrap">
+    <div class="res-section">
+      <div class="res-title">Ingresos del turno</div>
+      <div class="res-grid" id="res-ventas"></div>
+    </div>
+
+    <div class="res-section">
+      <div class="res-title">Cierre de caja</div>
+      <div class="res-inputs">
+        <div><label>Efectivo en caja</label><input type="number" id="efectivo" placeholder="0" oninput="calcResumen()"/></div>
+        <div><label>Nequi recibido</label><input type="number" id="nequi" placeholder="0" oninput="calcResumen()"/></div>
+        <div><label>Fiados</label><input type="number" id="fiados" placeholder="0" oninput="calcResumen()"/></div>
+        <div><label>Gastos del turno</label><input type="number" id="gastos" placeholder="0" oninput="calcResumen()"/></div>
+        <div class="full"><label>Observaciones</label><textarea id="notas" rows="2" placeholder="Ej: se compraron 2 cajetillas Marlboro a $8.000 c/u..."></textarea></div>
+      </div>
+    </div>
+
+    <div class="res-section">
+      <div class="res-title">Resultado</div>
+      <div class="res-grid" id="res-resultado"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ HISTORIAL ══ -->
+<section id="tab-historial">
+  <div class="hist-wrap" id="hist-list"></div>
+</section>
+
+<!-- ══ PRECIOS ══ -->
+<section id="tab-precios">
+  <div class="precios-wrap">
+    <div class="info-box">
+      <strong>🏷️ Precios y productos</strong>
+      Define el precio de cada producto. También puedes agregar productos nuevos o eliminar los que no uses.
+    </div>
+    <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px;">
+      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--cafe);margin-bottom:10px;">➕ Agregar producto nuevo</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div><label>Nombre</label><input type="text" id="new-prod-name" placeholder="Ej: Agua de coco"/></div>
+        <div><label>Precio ($)</label><input type="number" id="new-prod-price" placeholder="0" min="0"/></div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>Categoría</label>
+        <select id="new-prod-cat">
+          <option value="🚬 Cigarrillos">🚬 Cigarrillos</option>
+          <option value="🥤 Bebidas frías">🥤 Bebidas frías</option>
+          <option value="☕ Bebidas calientes">☕ Bebidas calientes</option>
+          <option value="🍗 Comidas">🍗 Comidas</option>
+          <option value="🍫 Dulces, snacks y paquetes">🍫 Dulces, snacks y paquetes</option>
+          <option value="📦 Otros">📦 Otros</option>
+        </select>
+      </div>
+      <button class="btn-add" style="width:100%;justify-content:center;" onclick="agregarProducto()">＋ Agregar</button>
+    </div>
+    <div id="precios-list"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn-add" style="flex:1;justify-content:center;" onclick="guardarPrecios()">💾 Guardar precios</button>
+      <button class="btn-sec" style="flex:1;" onclick="restaurarProductos()">↩ Restaurar eliminados</button>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── PRODUCTOS ──
+const CATEGORIAS = [
+  { cat:"🚬 Cigarrillos", items:[
+    "Mustang Azul","Mustang Blanco","M1","Lucky Verde","Lucky Alaska",
+    "Lucky Rojo","Lucky Sandía","Lucky Manzana","Lucky Morado","LYM",
+    "Marlboro Rojo","Marlboro Fusión","Marlboro Sandía"
+  ]},
+  { cat:"🥤 Bebidas frías", items:[
+    "Coca-Cola Vidrio","Coca-Cola Flex","Coca-Cola Mini","Pony Vidrio","Pony Mini",
+    "Postobón","Jugo Hit","Cifrut","Valle",
+    "Agua","Agua con Gas","Agua Pequeña","Sporade","Vive 100","Speed Max","Suero"
+  ]},
+  { cat:"☕ Bebidas calientes", items:[
+    "Vaso Tinto","Vaso Aromática","Vaso Choco-listo","Vaso Café","Vaso Jugo"
+  ]},
+  { cat:"🍗 Comidas", items:[
+    "Empanadas","Pastel","Papa Rellena","Trocipollo Grande","Trocipollo Mediano",
+    "Trocipollo Mini","Bocados","Huevos","Salchichón","Brazo de Reina","Torta Dulce"
+  ]},
+  { cat:"🍫 Dulces, snacks y paquetes", items:[
+    "Chocorramo","Choco Chef","Bon Bon Bum","Super Coco","Trident","Chicles Tumix",
+    "Trululu","Trululu Grandes","Trululu Aros","Trululu Masmelo",
+    "Halls","Chao Chao","Bocadillos","Besitos","Caramelos","Barra Chao","Barra Halls",
+    "Galletas tipo Festival","Bretaña","Chis Tris","Todo Rico",
+    "Papas Paquete","Tocineta","Gancitos","Gelatinas","Barrilete"
+  ]},
+  { cat:"📦 Otros", items:["Sim-Card","Bonfiest","Libre 1","Libre 2","Libre 3"] }
+];
+
+const ALL_ITEMS = CATEGORIAS.flatMap(c => c.items);
+const BASE = 50000;
+
+// ── STATE ──
+let invInicial = {};   // {producto: cantidad}
+let invFinal   = {};
+let compras    = [];   // [{producto, cantidad, costo_total, obs}]
+let precios    = JSON.parse(localStorage.getItem('precios_esencia') || '{}');
+
+function getPrice(p){ return Number(precios[p]) || 0; }
+
+// ── RENDER INVENTARIO ──
+function buildInvGrid(containerId, stateObj, mode) {
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML = '';
+
+  // col layout depends on mode
+  const cols = mode === 'inicial'
+    ? '1fr 70px'
+    : '1fr 70px 70px 70px';
+  const heads = mode === 'inicial'
+    ? ['Producto','Inicial']
+    : ['Producto','Inicial','Compras','Final','Vendido','$ Venta'];
+  const fullCols = mode === 'final'
+    ? '1fr 55px 55px 55px 55px 72px'
+    : cols;
+
+  CATEGORIAS.forEach(cat => {
+    const div = document.createElement('div');
+    div.innerHTML = `<div class="cat-label">${cat.cat}</div>`;
+
+    // header
+    const hd = document.createElement('div');
+    hd.className = 'col-head';
+    hd.style.gridTemplateColumns = fullCols;
+    if(mode==='final'){
+      hd.innerHTML = ['Producto','Inicial','Compras','Final','Vendido','$ Venta']
+        .map((h,i)=>`<span style="${i===0?'text-align:left':''}">${h}</span>`).join('');
+    } else {
+      hd.innerHTML = `<span>Producto</span><span>Cant.</span>`;
+    }
+    div.appendChild(hd);
+
+    cat.items.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'prod-row';
+      row.id = `${mode}-row-${item}`;
+      row.style.gridTemplateColumns = fullCols;
+
+      const ini = Number(invInicial[item]) || 0;
+      const comp = compras.filter(c=>c.producto===item).reduce((s,c)=>s+Number(c.cantidad),0);
+      const fin = Number(invFinal[item]) || 0;
+      const disponible = ini + comp;
+      const vendido = disponible - fin;
+      const ventaVal = vendido * getPrice(item);
+
+      if(mode === 'inicial'){
+        row.innerHTML = `
+          <div class="prod-name">${item}</div>
+          <input class="num-input" type="number" min="0" placeholder="0"
+            value="${invInicial[item] ?? ''}"
+            oninput="invInicial['${item}']=this.value===''?'':Number(this.value);refreshFinalRows()"/>
+        `;
+      } else {
+        const vendClass = vendido > 0 ? 'pos' : vendido < 0 ? 'neg' : 'neu';
+        row.innerHTML = `
+          <div class="prod-name">${item}</div>
+          <div class="computed neu">${ini}</div>
+          <div class="computed ${comp>0?'pos':'neu'}">${comp||'—'}</div>
+          <input class="num-input" type="number" min="0" placeholder="0"
+            value="${invFinal[item] ?? ''}"
+            oninput="invFinal['${item}']=this.value===''?'':Number(this.value);refreshFinalRow('${item}')"/>
+          <div class="computed ${vendClass}" id="vend-${item}">${vendido!==0||invFinal[item]!==undefined?vendido:'—'}</div>
+          <div class="computed ${ventaVal>0?'pos':'neu'}" id="venta-${item}">${ventaVal>0?cop(ventaVal):'—'}</div>
+        `;
+        if((ini+comp)>0) row.classList.add('has-value');
+      }
+      div.appendChild(row);
+    });
+    wrap.appendChild(div);
+  });
+
+  // ── TOTAL ROW (final mode only) ──
+  if(mode === 'final'){
+    const totalDiv = document.createElement('div');
+    totalDiv.id = 'total-final-row';
+    totalDiv.style.cssText = 'margin:10px 4px 0;background:var(--cafe);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:1fr 55px 55px 55px 55px 72px;gap:4px;align-items:center;';
+    totalDiv.innerHTML = `
+      <div style="font-size:.8rem;font-weight:700;color:#fff;">TOTAL TURNO</div>
+      <div></div><div></div><div></div>
+      <div style="font-size:.82rem;font-weight:700;color:var(--gold-light);text-align:center;" id="total-und-final">0</div>
+      <div style="font-size:.82rem;font-weight:700;color:var(--gold-light);text-align:center;" id="total-venta-final">$0</div>
+    `;
+    wrap.appendChild(totalDiv);
+    updateTotalFinal();
+  }
+}
+
+function updateTotalFinal(){
+  let totalUnd = 0, totalVal = 0;
+  ALL_ITEMS.forEach(item => {
+    const ini = Number(invInicial[item]) || 0;
+    const comp = compras.filter(c=>c.producto===item).reduce((s,c)=>s+Number(c.cantidad),0);
+    const fin = invFinal[item]===''||invFinal[item]===undefined ? 0 : Number(invFinal[item]);
+    const vendido = (ini+comp) - fin;
+    if(vendido > 0){ totalUnd += vendido; totalVal += vendido * getPrice(item); }
+  });
+  const uEl = document.getElementById('total-und-final');
+  const vEl = document.getElementById('total-venta-final');
+  if(uEl) uEl.textContent = totalUnd + ' uds';
+  if(vEl) vEl.textContent = cop(totalVal);
+}
+
+function refreshFinalRow(item){
+  const ini = Number(invInicial[item]) || 0;
+  const comp = compras.filter(c=>c.producto===item).reduce((s,c)=>s+Number(c.cantidad),0);
+  const fin = invFinal[item]===''||invFinal[item]===undefined ? 0 : Number(invFinal[item]);
+  const vendido = (ini+comp) - fin;
+  const ventaVal = vendido * getPrice(item);
+  const vEl = document.getElementById(`vend-${item}`);
+  const vtEl = document.getElementById(`venta-${item}`);
+  if(vEl){ vEl.textContent=vendido; vEl.className='computed '+(vendido>0?'pos':vendido<0?'neg':'neu'); }
+  if(vtEl){ vtEl.textContent=ventaVal>0?cop(ventaVal):'—'; vtEl.className='computed '+(ventaVal>0?'pos':'neu'); }
+  updateTotalFinal();
+  calcResumen();
+}
+
+function refreshFinalRows(){
+  ALL_ITEMS.forEach(item => {
+    const vEl = document.getElementById(`vend-${item}`);
+    if(vEl) refreshFinalRow(item);
+  });
+}
+
+// ── COMPRAS ──
+function addCompra(){
+  compras.push({producto:'', cantidad:1, costo_total:0, obs:''});
+  renderCompras();
+}
+
+function renderCompras(){
+  const wrap = document.getElementById('compras-list');
+  wrap.innerHTML = '';
+  compras.forEach((c,i) => {
+    const div = document.createElement('div');
+    div.style.cssText = 'background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;';
+    div.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px;align-items:start">
+        <div>
+          <label>Producto comprado</label>
+          <select onchange="compras[${i}].producto=this.value;refreshFinalRows()">
+            <option value="">— Seleccionar —</option>
+            ${ALL_ITEMS.map(p=>`<option value="${p}" ${c.producto===p?'selected':''}>${p}</option>`).join('')}
+          </select>
+        </div>
+        <button class="btn-icon" style="margin-top:20px" onclick="compras.splice(${i},1);renderCompras();refreshFinalRows()">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+        <div><label>Unidades</label>
+          <input type="number" min="1" value="${c.cantidad}" placeholder="0"
+            oninput="compras[${i}].cantidad=Number(this.value);refreshFinalRows()"/>
+        </div>
+        <div><label>Costo total ($)</label>
+          <input type="number" min="0" value="${c.costo_total||''}" placeholder="0"
+            oninput="compras[${i}].costo_total=Number(this.value)"/>
+        </div>
+      </div>
+      <div><label>Observación</label>
+        <input type="text" value="${c.obs}" placeholder="Ej: 2 cajetillas Marlboro $8.000 c/u"
+          oninput="compras[${i}].obs=this.value"/>
+      </div>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+// ── PRECIOS ──
+function buildPrecios(){
+  refreshCategorias();
+  const extras = getExtraProds().map(e=>e.nombre);
+  const wrap = document.getElementById('precios-list');
+  wrap.innerHTML = '';
+  CATEGORIAS.forEach(cat => {
+    const div = document.createElement('div');
+    div.innerHTML = `<div class="cat-label">${cat.cat}</div>`;
+    cat.items.forEach(item => {
+      const isExtra = extras.includes(item);
+      const isElim = getEliminados().includes(item);
+      if(isElim) return;
+      const row = document.createElement('div');
+      row.className = 'price-row';
+      row.style.gridTemplateColumns = '1fr 110px 36px';
+      row.innerHTML = `
+        <div class="pr-name">${item}${isExtra?' <span style="font-size:.65rem;background:#fff0e0;color:var(--gold);border-radius:4px;padding:1px 5px;">nuevo</span>':''}</div>
+        <input class="price-input" type="number" min="0" placeholder="precio"
+          value="${precios[item]||''}"
+          oninput="precios['${item}']=this.value===''?0:Number(this.value)"/>
+        <button class="btn-icon" style="width:30px;height:30px;font-size:.8rem;" onclick="eliminarProducto('${item}',${isExtra})">✕</button>
+      `;
+      div.appendChild(row);
+    });
+    wrap.appendChild(div);
+  });
+}
+
+function guardarPrecios(){
+  localStorage.setItem('precios_esencia', JSON.stringify(precios));
+  showToast('✅ Precios guardados');
+  refreshFinalRows();
+  calcResumen();
+}
+
+// ── RESUMEN ──
+function getTotales(){
+  let totalVenta = 0;
+  let totalVendidoUnd = 0;
+  let totalCostosCompras = compras.reduce((s,c)=>s+Number(c.costo_total||0),0);
+
+  ALL_ITEMS.forEach(item => {
+    const ini = Number(invInicial[item]) || 0;
+    const comp = compras.filter(c=>c.producto===item).reduce((s,c)=>s+Number(c.cantidad),0);
+    const fin = invFinal[item]===''||invFinal[item]===undefined ? 0 : Number(invFinal[item]);
+    const vendido = (ini + comp) - fin;
+    if(vendido > 0){
+      totalVenta += vendido * getPrice(item);
+      totalVendidoUnd += vendido;
+    }
+  });
+  return { totalVenta, totalVendidoUnd, totalCostosCompras };
+}
+
+function calcResumen(){
+  const { totalVenta, totalVendidoUnd, totalCostosCompras } = getTotales();
+  const efectivo = Number(document.getElementById('efectivo').value) || 0;
+  const nequi    = Number(document.getElementById('nequi').value)    || 0;
+  const fiados   = Number(document.getElementById('fiados').value)   || 0;
+  const gastos   = Number(document.getElementById('gastos').value)   || 0;
+
+  // Caja esperada = Base + Venta - Compras - Gastos
+  const cajaEsperada = BASE + totalVenta - totalCostosCompras - gastos;
+  // Lo que entregó = efectivo + nequi + fiados
+  const cajaReal = efectivo + nequi + fiados;
+  const descuadre = cajaReal - cajaEsperada;
+
+  document.getElementById('res-ventas').innerHTML = `
+    <div class="res-card"><div class="rc-label">Unidades vendidas</div><div class="rc-val">${totalVendidoUnd}</div></div>
+    <div class="res-card"><div class="rc-label">Total en ventas</div><div class="rc-val pos">${cop(totalVenta)}</div></div>
+    <div class="res-card"><div class="rc-label">Costo compras turno</div><div class="rc-val">${cop(totalCostosCompras)}</div></div>
+    <div class="res-card"><div class="rc-label">Base entregada</div><div class="rc-val">${cop(BASE)}</div></div>
+    <div class="res-card full highlight"><div class="rc-label">Caja esperada</div><div class="rc-val">${cop(cajaEsperada)}</div></div>
+  `;
+
+  const dClass = descuadre === 0 ? '' : descuadre > 0 ? ' pos' : ' neg';
+  const dLabel = descuadre === 0 ? '✅ Cuadra perfecto' : descuadre > 0 ? '⬆ Sobra dinero' : '⬇ Falta dinero';
+  document.getElementById('res-resultado').innerHTML = `
+    <div class="res-card"><div class="rc-label">Efectivo entregado</div><div class="rc-val">${cop(efectivo)}</div></div>
+    <div class="res-card"><div class="rc-label">Nequi</div><div class="rc-val">${cop(nequi)}</div></div>
+    <div class="res-card"><div class="rc-label">Fiados</div><div class="rc-val">${cop(fiados)}</div></div>
+    <div class="res-card"><div class="rc-label">Gastos</div><div class="rc-val">${cop(gastos)}</div></div>
+    <div class="res-card full highlight"><div class="rc-label">Descuadre — ${dLabel}</div><div class="rc-val${dClass}">${descuadre>=0?'+':''}${cop(descuadre)}</div></div>
+  `;
+}
+
+// ── GUARDAR TURNO ──
+function guardarTurno(){
+  const fecha  = document.getElementById('fecha').value;
+  const nombre = document.getElementById('nombre').value;
+  if(!fecha||!nombre){ showToast('⚠️ Completa fecha y nombre'); return; }
+
+  const { totalVenta, totalVendidoUnd, totalCostosCompras } = getTotales();
+  const efectivo = Number(document.getElementById('efectivo').value)||0;
+  const nequi    = Number(document.getElementById('nequi').value)   ||0;
+  const fiados   = Number(document.getElementById('fiados').value)  ||0;
+  const gastos   = Number(document.getElementById('gastos').value)  ||0;
+  const cajaEsperada = BASE + totalVenta - totalCostosCompras - gastos;
+  const descuadre = (efectivo+nequi+fiados) - cajaEsperada;
+
+  const turno = {
+    id: Date.now(), fecha, nombre,
+    hora_in: document.getElementById('hora_in').value,
+    hora_out: document.getElementById('hora_out').value,
+    invInicial: {...invInicial},
+    invFinal: {...invFinal},
+    compras: JSON.parse(JSON.stringify(compras)),
+    efectivo, nequi, fiados, gastos,
+    notas: document.getElementById('notas').value,
+    totalVenta, totalVendidoUnd, totalCostosCompras, descuadre
+  };
+
+  const hist = JSON.parse(localStorage.getItem('turnos_esencia2')||'[]');
+  hist.unshift(turno);
+  localStorage.setItem('turnos_esencia2', JSON.stringify(hist));
+  showToast('✅ Turno guardado');
+  renderHistorial();
+}
+
+// ── HISTORIAL ──
+function renderHistorial(){
+  const hist = JSON.parse(localStorage.getItem('turnos_esencia2')||'[]');
+  const el = document.getElementById('hist-list');
+  if(!hist.length){ el.innerHTML='<div class="no-hist">No hay turnos guardados.</div>'; return; }
+  el.innerHTML = hist.map(t=>`
+    <div class="turno-card">
+      <div class="tc-date">${t.fecha}</div>
+      <div class="tc-nombre">${t.nombre}</div>
+      <div class="tc-row"><span>Horario</span>${t.hora_in||'—'} → ${t.hora_out||'—'}</div>
+      <div class="tc-row"><span>Ventas</span><strong style="color:var(--green)">${cop(t.totalVenta)}</strong></div>
+      <div class="tc-row"><span>Descuadre</span><strong style="color:${t.descuadre===0?'var(--green)':t.descuadre>0?'var(--cafe)':'var(--red)'}">${t.descuadre>=0?'+':''}${cop(t.descuadre)}</strong></div>
+      ${t.notas?`<div style="margin-top:8px;font-size:.78rem;color:var(--muted);font-style:italic">${t.notas}</div>`:''}
+      <div class="row-btns">
+        <button class="btn-sec" onclick="cargarTurno(${t.id})">Ver / editar</button>
+        <button class="btn-danger" onclick="eliminarTurno(${t.id})">Eliminar</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function cargarTurno(id){
+  const hist = JSON.parse(localStorage.getItem('turnos_esencia2')||'[]');
+  const t = hist.find(x=>x.id===id);
+  if(!t) return;
+  document.getElementById('fecha').value   = t.fecha;
+  document.getElementById('nombre').value  = t.nombre;
+  document.getElementById('hora_in').value = t.hora_in||'';
+  document.getElementById('hora_out').value= t.hora_out||'';
+  document.getElementById('efectivo').value= t.efectivo||'';
+  document.getElementById('nequi').value   = t.nequi||'';
+  document.getElementById('fiados').value  = t.fiados||'';
+  document.getElementById('gastos').value  = t.gastos||'';
+  document.getElementById('notas').value   = t.notas||'';
+  invInicial = {...(t.invInicial||{})};
+  invFinal   = {...(t.invFinal||{})};
+  compras    = JSON.parse(JSON.stringify(t.compras||[]));
+  buildInvGrid('prod-inicial', invInicial, 'inicial');
+  buildInvGrid('prod-final',   invFinal,   'final');
+  renderCompras();
+  calcResumen();
+  showTab('turno'); showStep('inicial');
+  showToast('📋 Turno cargado');
+}
+
+function eliminarTurno(id){
+  if(!confirm('¿Eliminar este turno?')) return;
+  let hist = JSON.parse(localStorage.getItem('turnos_esencia2')||'[]');
+  hist = hist.filter(x=>x.id!==id);
+  localStorage.setItem('turnos_esencia2', JSON.stringify(hist));
+  renderHistorial(); showToast('🗑️ Eliminado');
+}
+
+// ── NAV ──
+function showTab(tab){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  const idx=['turno','resumen','historial','precios'].indexOf(tab);
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  if(tab==='resumen') calcResumen();
+  if(tab==='historial') renderHistorial();
+  if(tab==='precios') buildPrecios();
+}
+
+function showStep(step){
+  ['inicial','compras','final'].forEach(s=>{
+    document.getElementById(`step-${s}`).style.display = s===step?'block':'none';
+  });
+  document.querySelectorAll('.step-btn').forEach((b,i)=>{
+    b.classList.toggle('active', ['inicial','compras','final'][i]===step);
+  });
+  if(step==='final') buildInvGrid('prod-final', invFinal, 'final');
+  if(step==='compras') renderCompras();
+}
+
+// ── UTILS ──
+function cop(n){ return new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n||0); }
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2400); }
+
+// ── AGREGAR / ELIMINAR PRODUCTOS ──
+// Extra products saved in localStorage
+function getExtraProds(){
+  return JSON.parse(localStorage.getItem('extra_prods_esencia') || '[]');
+  // [{nombre, cat}]
+}
+function saveExtraProds(arr){
+  localStorage.setItem('extra_prods_esencia', JSON.stringify(arr));
+}
+
+function getAllCategorias(){
+  const eliminados = getEliminados();
+  const base = [
+    { cat:"🚬 Cigarrillos", items:[
+      "Mustang Azul","Mustang Blanco","M1","Lucky Verde","Lucky Alaska",
+      "Lucky Rojo","Lucky Sandía","Lucky Manzana","Lucky Morado","LYM",
+      "Marlboro Rojo","Marlboro Fusión","Marlboro Sandía"
+    ]},
+    { cat:"🥤 Bebidas frías", items:[
+      "Coca-Cola Vidrio","Coca-Cola Flex","Coca-Cola Mini","Pony Vidrio","Pony Mini",
+      "Postobón","Jugo Hit","Cifrut","Valle",
+      "Agua","Agua con Gas","Agua Pequeña","Sporade","Vive 100","Speed Max","Suero"
+    ]},
+    { cat:"☕ Bebidas calientes", items:[
+      "Vaso Tinto","Vaso Aromática","Vaso Choco-listo","Vaso Café","Vaso Jugo"
+    ]},
+    { cat:"🍗 Comidas", items:[
+      "Empanadas","Pastel","Papa Rellena","Trocipollo Grande","Trocipollo Mediano",
+      "Trocipollo Mini","Bocados","Huevos","Salchichón","Brazo de Reina","Torta Dulce"
+    ]},
+    { cat:"🍫 Dulces, snacks y paquetes", items:[
+      "Chocorramo","Choco Chef","Bon Bon Bum","Super Coco","Trident","Chicles Tumix",
+      "Trululu","Trululu Grandes","Trululu Aros","Trululu Masmelo",
+      "Halls","Chao Chao","Bocadillos","Besitos","Caramelos","Barra Chao","Barra Halls",
+      "Galletas tipo Festival","Bretaña","Chis Tris","Todo Rico",
+      "Papas Paquete","Tocineta","Gancitos","Gelatinas","Barrilete"
+    ]},
+    { cat:"📦 Otros", items:["Sim-Card","Bonfiest","Libre 1","Libre 2","Libre 3"] }
+  ];
+  // Filter out eliminated base products
+  base.forEach(c => { c.items = c.items.filter(i => !eliminados.includes(i)); });
+  // Add extra products
+  const extras = getExtraProds();
+  extras.forEach(e => {
+    const cat = base.find(c => c.cat === e.cat);
+    if(cat && !cat.items.includes(e.nombre)) cat.items.push(e.nombre);
+  });
+  return base;
+}
+
+function agregarProducto(){
+  const nombre = document.getElementById('new-prod-name').value.trim();
+  const precio = Number(document.getElementById('new-prod-price').value) || 0;
+  const cat    = document.getElementById('new-prod-cat').value;
+  if(!nombre){ showToast('⚠️ Escribe el nombre del producto'); return; }
+
+  const extras = getExtraProds();
+  const allNames = getAllCategorias().flatMap(c=>c.items);
+  if(allNames.includes(nombre)){ showToast('⚠️ Ese producto ya existe'); return; }
+
+  extras.push({nombre, cat});
+  saveExtraProds(extras);
+  precios[nombre] = precio;
+  localStorage.setItem('precios_esencia', JSON.stringify(precios));
+
+  document.getElementById('new-prod-name').value = '';
+  document.getElementById('new-prod-price').value = '';
+
+  // Refresh CATEGORIAS used everywhere
+  refreshCategorias();
+  buildPrecios();
+  buildInvGrid('prod-inicial', invInicial, 'inicial');
+  showToast(`✅ "${nombre}" agregado`);
+}
+
+function getEliminados(){
+  return JSON.parse(localStorage.getItem('eliminados_esencia') || '[]');
+}
+function saveEliminados(arr){
+  localStorage.setItem('eliminados_esencia', JSON.stringify(arr));
+}
+
+function eliminarProducto(nombre, isExtra){
+  if(!confirm(`¿Eliminar "${nombre}" del listado?`)) return;
+  if(isExtra){
+    let extras = getExtraProds();
+    extras = extras.filter(e => e.nombre !== nombre);
+    saveExtraProds(extras);
+  } else {
+    const elim = getEliminados();
+    if(!elim.includes(nombre)) elim.push(nombre);
+    saveEliminados(elim);
+  }
+  delete precios[nombre];
+  localStorage.setItem('precios_esencia', JSON.stringify(precios));
+  refreshCategorias();
+  buildPrecios();
+  buildInvGrid('prod-inicial', invInicial, 'inicial');
+  showToast(`🗑️ "${nombre}" eliminado`);
+}
+
+function refreshCategorias(){
+  const updated = getAllCategorias();
+  CATEGORIAS.length = 0;
+  updated.forEach(c => CATEGORIAS.push(c));
+  ALL_ITEMS.length = 0;
+  CATEGORIAS.flatMap(c=>c.items).forEach(i=>ALL_ITEMS.push(i));
+}
+
+function restaurarProductos(){
+  if(!confirm('¿Restaurar todos los productos eliminados?')) return;
+  saveEliminados([]);
+  refreshCategorias();
+  buildPrecios();
+  buildInvGrid('prod-inicial', invInicial, 'inicial');
+  showToast('✅ Productos restaurados');
+}
+
+// ── FIREBASE ──
+let db = null;
+let firebaseReady = false;
+
+function loadFirebase() {
+  return new Promise((resolve) => {
+    if(typeof firebase !== 'undefined') { resolve(); return; }
+    const s1 = document.createElement('script');
+    s1.src = 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js';
+    s1.onload = () => {
+      const s2 = document.createElement('script');
+      s2.src = 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js';
+      s2.onload = () => resolve();
+      s2.onerror = () => resolve();
+      document.head.appendChild(s2);
+    };
+    s1.onerror = () => resolve();
+    document.head.appendChild(s1);
+  });
+}
+
+async function initFirebase() {
+  await loadFirebase();
+  if(typeof firebase === 'undefined') {
+    console.warn('Firebase no disponible - modo offline');
+    return;
+  }
+  if(!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  db = firebase.firestore();
+  firebaseReady = true;
+  renderHistorialCloud();
+}
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCh1lYVzV8p7I1xy-bKBPKtvVSlAR5veVI",
+  authDomain: "esencia-del-cafe.firebaseapp.com",
+  databaseURL: "https://esencia-del-cafe-default-rtdb.firebaseio.com",
+  projectId: "esencia-del-cafe",
+  storageBucket: "esencia-del-cafe.firebasestorage.app",
+  messagingSenderId: "974878349576",
+  appId: "1:974878349576:web:09c0aa4f7e3f88995734bd"
+};
+
+// config loaded above
+
+// Override guardarTurno to save to Firebase
+async function guardarTurnoCloud(turnoData) {
+  // Always save locally
+  const hist = JSON.parse(localStorage.getItem('turnos_esencia2')||'[]');
+  hist.unshift(turnoData);
+  localStorage.setItem('turnos_esencia2', JSON.stringify(hist));
+
+  if(!firebaseReady) {
+    showToast('✅ Turno guardado localmente');
+    return;
+  }
+  try {
+    await db.collection('turnos').doc(String(turnoData.id)).set(turnoData);
+    showToast('✅ Turno guardado en la nube ☁️');
+  } catch(e) {
+    console.error(e);
+    showToast('✅ Guardado local (sin conexión)');
+  }
+}
+
+// Override renderHistorial to load from Firebase
+async function renderHistorialCloud() {
+  const el = document.getElementById('hist-list');
+  if(!firebaseReady) { renderHistorial(); return; }
+  el.innerHTML = '<div class="no-hist">Cargando turnos...</div>';
+  try {
+    const snap = await db.collection('turnos').orderBy('id', 'desc').get();
+    if(snap.empty){ el.innerHTML='<div class="no-hist">No hay turnos guardados.</div>'; return; }
+    const hist = snap.docs.map(d => d.data());
+    el.innerHTML = hist.map(t=>`
+      <div class="turno-card">
+        <div class="tc-date">${t.fecha}</div>
+        <div class="tc-nombre">${t.nombre}</div>
+        <div class="tc-row"><span>Horario</span>${t.hora_in||'—'} → ${t.hora_out||'—'}</div>
+        <div class="tc-row"><span>Ventas</span><strong style="color:var(--green)">${cop(t.totalVenta)}</strong></div>
+        <div class="tc-row"><span>Descuadre</span><strong style="color:${t.descuadre===0?'var(--green)':t.descuadre>0?'var(--cafe)':'var(--red)'}">${t.descuadre>=0?'+':''}${cop(t.descuadre)}</strong></div>
+        ${t.notas?`<div style="margin-top:8px;font-size:.78rem;color:var(--muted);font-style:italic">${t.notas}</div>`:''}
+        <div class="row-btns">
+          <button class="btn-sec" onclick="cargarTurnoCloud('${t.id}')">Ver / editar</button>
+          <button class="btn-danger" onclick="eliminarTurnoCloud('${t.id}')">Eliminar</button>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {
+    el.innerHTML = '<div class="no-hist">Error cargando turnos. Verifica tu conexión.</div>';
+  }
+}
+
+async function cargarTurnoCloud(id) {
+  if(!firebaseReady) { cargarTurno(Number(id)); return; }
+  try {
+    const doc = await db.collection('turnos').doc(String(id)).get();
+    if(!doc.exists) return;
+    const t = doc.data();
+    document.getElementById('fecha').value   = t.fecha;
+    document.getElementById('nombre').value  = t.nombre;
+    document.getElementById('hora_in').value = t.hora_in||'';
+    document.getElementById('hora_out').value= t.hora_out||'';
+    document.getElementById('efectivo').value= t.efectivo||'';
+    document.getElementById('nequi').value   = t.nequi||'';
+    document.getElementById('fiados').value  = t.fiados||'';
+    document.getElementById('gastos').value  = t.gastos||'';
+    document.getElementById('notas').value   = t.notas||'';
+    invInicial = {...(t.invInicial||{})};
+    invFinal   = {...(t.invFinal||{})};
+    compras    = JSON.parse(JSON.stringify(t.compras||[]));
+    buildInvGrid('prod-inicial', invInicial, 'inicial');
+    buildInvGrid('prod-final', invFinal, 'final');
+    renderCompras();
+    calcResumen();
+    showTab('turno'); showStep('inicial');
+    showToast('📋 Turno cargado');
+  } catch(e) {
+    showToast('⚠️ Error al cargar turno');
+  }
+}
+
+async function eliminarTurnoCloud(id) {
+  if(!confirm('¿Eliminar este turno?')) return;
+  // Remove locally too
+  let hist = JSON.parse(localStorage.getItem('turnos_esencia2')||'[]');
+  hist = hist.filter(x=>String(x.id)!==String(id));
+  localStorage.setItem('turnos_esencia2', JSON.stringify(hist));
+
+  if(firebaseReady) {
+    try {
+      await db.collection('turnos').doc(String(id)).delete();
+    } catch(e) { console.error(e); }
+  }
+  showToast('🗑️ Eliminado');
+  renderHistorialCloud();
+}
+
+// Patch guardarTurno to also save to cloud
+const _guardarTurnoOriginal = guardarTurno;
+guardarTurno = async function() {
+  const fecha  = document.getElementById('fecha').value;
+  const nombre = document.getElementById('nombre').value;
+  if(!fecha||!nombre){ showToast('⚠️ Completa fecha y nombre'); return; }
+
+  const { totalVenta, totalVendidoUnd, totalCostosCompras } = getTotales();
+  const efectivo = Number(document.getElementById('efectivo').value)||0;
+  const nequi    = Number(document.getElementById('nequi').value)   ||0;
+  const fiados   = Number(document.getElementById('fiados').value)  ||0;
+  const gastos   = Number(document.getElementById('gastos').value)  ||0;
+  const cajaEsperada = BASE + totalVenta - totalCostosCompras - gastos;
+  const descuadre = (efectivo+nequi+fiados) - cajaEsperada;
+
+  const turno = {
+    id: Date.now(), fecha, nombre,
+    hora_in: document.getElementById('hora_in').value,
+    hora_out: document.getElementById('hora_out').value,
+    invInicial: {...invInicial},
+    invFinal: {...invFinal},
+    compras: JSON.parse(JSON.stringify(compras)),
+    efectivo, nequi, fiados, gastos,
+    notas: document.getElementById('notas').value,
+    totalVenta, totalVendidoUnd, totalCostosCompras, descuadre
+  };
+
+  await guardarTurnoCloud(turno);
+  renderHistorialCloud();
+};
+
+// Patch showTab to use cloud historial
+const _showTabOriginal = showTab;
+showTab = function(tab) {
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  const idx=['turno','resumen','historial','precios'].indexOf(tab);
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  if(tab==='resumen') calcResumen();
+  if(tab==='historial') renderHistorialCloud();
+  if(tab==='precios') buildPrecios();
+};
+
+// ── INIT ──
+document.getElementById('fecha').value = new Date().toISOString().split('T')[0];
+buildInvGrid('prod-inicial', invInicial, 'inicial');
+renderHistorial(); // show local while firebase loads
+initFirebase();    // then load from cloud
+</script>
+</body>
+</html>
